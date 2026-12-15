@@ -8,12 +8,6 @@
 #include <string>
 #include <vector>
 
-
-
-
-
-
-
 class MemoryBoard : public bgf::Board<char> {
 public:
     static constexpr char BLANK = ' ';
@@ -28,11 +22,8 @@ public:
 
     std::unique_ptr<bgf::Board<char>> clone() const override;
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
-
-
     std::vector<std::vector<char>> get_display_matrix() const override;
 };
-
 
 class MemoryPlayer : public bgf::Player<char> {
 private:
@@ -40,6 +31,17 @@ private:
 
 public:
     MemoryPlayer(std::string name, char symbol);
+
+    std::optional<bgf::Move<char>> choose_move() override;
+};
+
+class MemoryMinimaxPlayer : public bgf::Player<char> {
+private:
+    char opponent_symbol() const;
+    int minimax(bgf::Board<char>& sim_board, int depth, int alpha, int beta, bool is_maximizing) const;
+
+public:
+    MemoryMinimaxPlayer(std::string name, char symbol);
 
     std::optional<bgf::Move<char>> choose_move() override;
 };
