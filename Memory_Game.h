@@ -16,8 +16,8 @@
 
 class MemoryBoard : public bgf::Board<char> {
 public:
-    static constexpr char BLANK = ' ';   
-    static constexpr char HIDDEN = '?';  
+    static constexpr char BLANK = ' ';
+    static constexpr char HIDDEN = '?';
 
     MemoryBoard();
 
@@ -29,7 +29,7 @@ public:
     std::unique_ptr<bgf::Board<char>> clone() const override;
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 
-    
+
     std::vector<std::vector<char>> get_display_matrix() const override;
 };
 
@@ -44,3 +44,10 @@ public:
     std::optional<bgf::Move<char>> choose_move() override;
 };
 
+class MemoryConsoleUI : public bgf::ConsoleUI<char> {
+public:
+    MemoryConsoleUI();
+
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
+    std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
+};
