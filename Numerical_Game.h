@@ -4,6 +4,8 @@
 #include <array>
 #include <memory>
 #include <optional>
+#include <string>
+#include <vector>
 
 class NumericalBoard : public bgf::Board<int> {
 private:
@@ -22,6 +24,19 @@ public:
     std::vector<bgf::Move<int>> get_valid_moves(int symbol) const override;
 };
 
+class NumericalAIPlayer : public bgf::Player<int> {
+    static constexpr int MAX_DEPTH = 4, WIN_SCORE = 100000;
+
+    [[nodiscard]] int opponent_symbol() const;
+    static void order_moves(std::vector<bgf::Move<int>>& moves);
+    [[nodiscard]] int evaluate(const bgf::Board<int>& sim_board, bool is_maximizing) const;
+    int alphabeta(bgf::Board<int>& sim_board, int depth, int max_depth, int alpha, int beta, bool is_maximizing) const;
+
+public:
+    NumericalAIPlayer(std::string name, int symbol);
+
+    std::optional<bgf::Move<int>> choose_move() override;
+};
 
 class NumericalConsoleUI : public bgf::ConsoleUI<int> {
 public:
