@@ -9,7 +9,7 @@
 #include "Misere_Game.h"
 #include "Pyramid_Game.h"
 #include "Diamond_Game.h"
-//#include "Infinity_Game.h"
+#include "Infinity_Game.h"
 
 #include <iostream>
 #include <limits>
@@ -67,13 +67,13 @@ void play_misere() {
     game.run();
 }
 
-/*void ininity_play() {
+void play_ininity() {
     auto ui = std::make_shared<MisereConsoleUI>();
     auto board = std::make_shared<MisereBoard>();
     auto players = ui->setup_players();
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
-}*/
+}
 
 int main() {
     while (true) {
@@ -90,7 +90,7 @@ int main() {
             << "8. Misere Tic-Tac-Toe (3x3)\n"
             << "9. Pyramid Game\n"
             << "10. Diamond Game (7x7 diamond)\n"
-            //<< "11. Infinity Game (3x3)"
+            << "11. Infinity Game (3x3)"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -150,8 +150,8 @@ int main() {
         case 10:
             play_diamond();
             break;
-        /*case 11:
-            play_infinity();*/
+        case 11:
+            play_ininity();
         default:
             std::cout << "Invalid choice. Try again.\n";
             break;
