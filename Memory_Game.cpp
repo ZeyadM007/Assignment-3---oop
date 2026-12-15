@@ -18,7 +18,7 @@ bool MemoryBoard::update_board(const bgf::Move<char>& move) {
         return false;
     }
 
-    board[x][y] = move.get_symbol();   
+    board[x][y] = move.get_symbol();
     ++n_moves;
     return true;
 }
@@ -40,14 +40,14 @@ bool MemoryBoard::is_win(const bgf::Player<char>& player) const {
     char s = player.get_symbol();
 
     for (int i = 0; i < 3; ++i) {
-     
+
         if ((board[i][0] == s && board[i][1] == s && board[i][2] == s) ||
             (board[0][i] == s && board[1][i] == s && board[2][i] == s)) {
             return true;
         }
     }
 
-   
+
     return (board[0][0] == s && board[1][1] == s && board[2][2] == s) ||
         (board[0][2] == s && board[1][1] == s && board[2][0] == s);
 }
@@ -76,7 +76,7 @@ std::vector<bgf::Move<char>> MemoryBoard::get_valid_moves(char symbol) const {
 
 
 std::vector<std::vector<char>> MemoryBoard::get_display_matrix() const {
-    std::vector<std::vector<char>> shown = board;  
+    std::vector<std::vector<char>> shown = board;
 
     for (auto& row : shown) {
         for (char& cell : row) {
@@ -98,7 +98,7 @@ std::optional<bgf::Move<char>> MemoryPlayer::choose_move() {
     const bgf::Board<char>* b = this->get_board_ptr();
     if (!b) return std::nullopt;
 
-   
+
     std::vector<std::vector<char>> shown = b->get_display_matrix();
 
     std::vector<bgf::Move<char>> options;
@@ -116,16 +116,40 @@ std::optional<bgf::Move<char>> MemoryPlayer::choose_move() {
     return options[dist(rng)];
 }
 
+MemoryConsoleUI::MemoryConsoleUI()
+    : bgf::ConsoleUI<char>(3) {
+}
 
+std::array<std::shared_ptr<bgf::Player<char>>, 2> MemoryConsoleUI::setup_players() {
+    auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
+        std::string name = prompt_player_name(label);
+        bgf::PlayerType type = prompt_player_type(label);
 
-// ------------------------------------------------------------------
-// ------------------------------------------------------------------
+        switch (type) {
+        case bgf::PlayerType::RANDOM:
+            return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        // case bgf::PlayerType::AI:
+        //    return std::make_shared<bgf::MemoryMinmaxPlayer<char>>(name, symbol); //check if there is MemoryMinmaxPlayer
+        case bgf::PlayerType::HUMAN:
+        default:
+            return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
+        }
+        };
 
+    return { //check symbols A and B or X and O
+        create_player("Player 1", 'A'),
+        create_player("Player 2", 'B')
+    };
+}
 
+std::optional<bgf::Move<char>> MemoryConsoleUI::get_human_move(const bgf::Player<char>& player) {
+    int x, y;
+    std::cout << player.get_name() << " (" << player.get_symbol() << "), enter your move (row and column): ";
 
-
-
-// ==================== MemoryConsoleUI ====================
-
-// ==================== play_memory ====================
-
+    while (!(std::cin >> x >> y) || x < 0 || x > 2 || y < 0 || y > 2) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Invalid input. Please enter two integers for row and column: ";
+    }
+    return bgf::Move<char>(x, y, player.get_symbol());
+}
